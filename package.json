@@ -1,6 +1,6 @@
 {
   "name": "pickology",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "iOS-like wheel picker. Framework-agnostic core (Scroller / Wheel / Picker) plus Vue 3 components (Picker / Datetime / Wheel).",
   "type": "module",
   "license": "MIT",
@@ -18,8 +18,17 @@
     "**/*.css"
   ],
   "files": [
-    "dist"
+    "dist",
+    "src"
   ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ajaxjs/pickology.git"
+  },
+  "homepage": "https://ajaxjs.github.io/pickology/",
+  "bugs": {
+    "url": "https://github.com/ajaxjs/pickology/issues"
+  },
   "main": "./dist/index.js",
   "module": "./dist/index.js",
   "types": "./dist/index.d.ts",
