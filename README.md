@@ -1,6 +1,10 @@
 # pickology
 
+[![Deploy demo to Pages](https://github.com/ajaxjs/pickology/actions/workflows/deploy-demo.yml/badge.svg)](https://github.com/ajaxjs/pickology/actions/workflows/deploy-demo.yml)
+
 模拟 iOS Wheel 体验的选择器。核心层零依赖、可脱离框架使用；Vue 3 组件提供 `Picker`、`Datetime`、`Wheel`。
+
+**在线演示**：<https://ajaxjs.github.io/pickology/> — 可实时改参数、预览效果、复制生成代码。
 
 - 跟手拖拽 + 惯性滑行，**松手瞬间**算出落点，多级联动在同一时刻更新，不等动画结束
 - 单列 / 多列 / 多级联动，日期 / 时间 / 日期时间，公历与农历（1900–2100）
