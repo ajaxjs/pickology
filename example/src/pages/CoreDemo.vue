@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { Picker } from 'pickology'
 import CodeBlock from '../components/CodeBlock.vue'
+import Field from '../components/Field.vue'
 import { fruitOptions } from '../data'
 
 const autoRef = ref<HTMLElement>()
@@ -9,6 +10,7 @@ const adoptRootRef = ref<HTMLElement>()
 const adoptColRef = ref<HTMLElement>()
 const autoValues = ref<unknown[]>([])
 const adoptValues = ref<unknown[]>([])
+const rotate = ref(20)
 
 let autoPicker: Picker | null = null
 let adoptPicker: Picker | null = null
@@ -21,12 +23,16 @@ const ITEM_HTML = [
   '<div data-label="橘子" data-value="orange">🍊 橘子</div>',
 ].join('')
 
-onMounted(() => {
+function createPickers(): void {
+  autoPicker?.destroy()
+  adoptPicker?.destroy()
+
   autoPicker = new Picker({
     el: autoRef.value!,
     options: fruitOptions,
     lineCount: 5,
     itemHeight: 44,
+    rotate: rotate.value,
     onChange: (values) => {
       autoValues.value = values
     },
@@ -37,18 +43,24 @@ onMounted(() => {
     el: adoptRootRef.value!,
     columns: [{ el: adoptColRef.value! }],
     lineCount: 5,
+    itemHeight: 44,
+    rotate: rotate.value,
     onChange: (values) => {
       adoptValues.value = values
     },
   })
-})
+}
+
+onMounted(createPickers)
+// rotate 是构造参数，改动后重建实例
+watch(rotate, createPickers)
 
 onBeforeUnmount(() => {
   autoPicker?.destroy()
   adoptPicker?.destroy()
 })
 
-const code = `import { Picker, Wheel, Scroller } from 'pickology'
+const code = computed(() => `import { Picker, Wheel, Scroller } from 'pickology'
 import 'pickology/style.css'
 
 // 1. 传 options，自动渲染 item
@@ -60,7 +72,7 @@ const picker = new Picker({
   ],
   lineCount: 5,      // 可见行数，自动取奇数
   itemHeight: 44,    // 行高 px
-  rotate: 20,        // 3D 旋转角/行，0 为平面
+  rotate: ${rotate.value},        // 3D 旋转角/行，0 为平面
   value: ['apple'],
   onChange(values, selected, instance) {
     console.log(values, selected)
@@ -98,7 +110,7 @@ const scroller = new Scroller(trackEl, {
   onScrollEnd(y, index) {},
 })
 scroller.scrollToIndex(3, { animate: true })
-`
+`)
 </script>
 
 <template>
@@ -110,6 +122,10 @@ scroller.scrollToIndex(3, { animate: true })
           纯 TypeScript，不依赖 Vue。下面两个实例都是直接 new 出来的。
         </p>
       </div>
+
+      <Field :label="`rotate 3D 角度：${rotate}`" hint="0 为平面模式。rotate 是构造参数，改动后会重建实例">
+        <input v-model.number="rotate" type="range" min="0" max="40" class="w-full" />
+      </Field>
 
       <div>
         <h3 class="mb-2 text-sm font-semibold">① 传 options 自动渲染</h3>

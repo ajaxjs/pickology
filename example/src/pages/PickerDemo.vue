@@ -69,7 +69,7 @@ const code = computed(() => {
     'v-model="value"',
     block ? null : 'v-model:visible="visible"',
     bind('options', 'options'),
-    prop('max-level', maxLevel.value || undefined),
+    prop('max-level', preset.value === 'cascade' ? maxLevel.value || undefined : undefined),
     prop('mode', mode.value, 'dialog'),
     prop('title', title.value, ''),
     prop('hint', hint.value, ''),
@@ -113,7 +113,7 @@ const code = computed(() => {
           v-model="value"
           v-model:visible="visible"
           :options="options"
-          :max-level="maxLevel || undefined"
+          :max-level="preset === 'cascade' ? maxLevel || undefined : undefined"
           :mode="mode"
           :anchor="trigger"
           :title="title"
@@ -148,7 +148,7 @@ const code = computed(() => {
         </select>
       </Field>
 
-      <Field label="maxLevel 层级数" hint="0 = 自动取数据最大层级。设置后列数固定，不足补空列、超出截断，选择时不抖动">
+      <Field v-if="preset === 'cascade'" label="maxLevel 层级数" hint="0 = 自动取数据最大层级。设置后列数固定，不足补空列、超出截断，选择时不抖动">
         <input v-model.number="maxLevel" type="number" min="0" max="6" class="ctl" />
       </Field>
 
