@@ -11,11 +11,11 @@ import {
   parseBound,
   stateFromParts,
   todayState,
-} from './datetime-columns'
-import type { DatetimeConfig, DatetimeState } from './datetime-columns'
+} from '../datetime/columns'
+import type { DatetimeConfig, DatetimeState } from '../datetime/columns'
 import PickerPanel from './PickerPanel.vue'
 import Popup from './Popup.vue'
-import type { PopupMode } from './shared'
+import type { PopupMode } from '../shared'
 import WheelColumn from './WheelColumn.vue'
 
 const props = withDefaults(

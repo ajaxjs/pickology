@@ -20,6 +20,7 @@
     "paths": {
       "pickology": ["../src/index.ts"],
       "pickology/vue": ["../src/vue/index.ts"],
+      "pickology/react": ["../src/react/index.ts"],
       "pickology/style.css": ["../src/styles/index.css"]
     }
   },

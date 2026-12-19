@@ -2,21 +2,29 @@
 import { computed, ref, watchEffect } from 'vue'
 import CoreDemo from './pages/CoreDemo.vue'
 import DatetimeDemo from './pages/DatetimeDemo.vue'
+import DatetimeReactDemo from './pages/DatetimeReactDemo.vue'
 import PickerDemo from './pages/PickerDemo.vue'
+import PickerReactDemo from './pages/PickerReactDemo.vue'
 import ThemeDemo from './pages/ThemeDemo.vue'
 import WheelDemo from './pages/WheelDemo.vue'
+import WheelReactDemo from './pages/WheelReactDemo.vue'
 
-const pages = [
-  { key: 'picker', label: 'Picker', component: PickerDemo },
-  { key: 'datetime', label: 'Datetime', component: DatetimeDemo },
-  { key: 'wheel', label: 'Wheel', component: WheelDemo },
-  { key: 'core', label: '核心层', component: CoreDemo },
-  { key: 'theme', label: '主题', component: ThemeDemo },
-]
-
+const framework = ref<'vue' | 'react'>('vue')
 const active = ref('picker')
 const dark = ref(false)
-const current = computed(() => pages.find((page) => page.key === active.value)?.component ?? PickerDemo)
+
+const pages = computed(() => {
+  const react = framework.value === 'react'
+  return [
+    { key: 'picker', label: 'Picker', component: react ? PickerReactDemo : PickerDemo },
+    { key: 'datetime', label: 'Datetime', component: react ? DatetimeReactDemo : DatetimeDemo },
+    { key: 'wheel', label: 'Wheel', component: react ? WheelReactDemo : WheelDemo },
+    { key: 'core', label: '核心层', component: CoreDemo },
+    { key: 'theme', label: '主题', component: ThemeDemo },
+  ]
+})
+
+const current = computed(() => pages.value.find((page) => page.key === active.value)?.component ?? PickerDemo)
 
 watchEffect(() => {
   document.documentElement.classList.toggle('dark', dark.value)
@@ -30,6 +38,19 @@ watchEffect(() => {
         <div class="flex items-baseline gap-2">
           <span class="text-lg font-bold tracking-tight">pickology</span>
           <span class="text-xs text-muted-foreground">iOS 风格滚轮选择器</span>
+        </div>
+
+        <div class="flex rounded-md border border-border p-0.5">
+          <button
+            v-for="item in ['vue', 'react']"
+            :key="item"
+            type="button"
+            class="cursor-pointer rounded px-2.5 py-1 text-xs font-medium transition"
+            :class="framework === item ? 'bg-muted text-foreground' : 'text-muted-foreground hover:text-foreground'"
+            @click="framework = item as 'vue' | 'react'"
+          >
+            {{ item === 'vue' ? 'Vue' : 'React' }}
+          </button>
         </div>
 
         <nav class="flex flex-wrap gap-1">
@@ -57,7 +78,7 @@ watchEffect(() => {
     </main>
 
     <footer class="mx-auto max-w-[1500px] px-4 pb-8 text-xs text-muted-foreground">
-      核心层零依赖，可脱离框架使用；Vue 组件基于同一套滚动与联动逻辑。农历数据覆盖 1900–2100。
+      核心层零依赖，可脱离框架使用；Vue 与 React 组件复用同一套滚动、级联与农历逻辑。农历数据覆盖 1900–2100。
     </footer>
   </div>
 </template>

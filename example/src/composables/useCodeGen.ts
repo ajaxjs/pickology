@@ -39,6 +39,41 @@ export function buildSfc(options: {
   return lines.join('\n')
 }
 
+/** JSX 属性：字符串用引号，数字/布尔用花括号 */
+export function jsxProp(name: string, value: PropValue | undefined, defaultValue?: PropValue): string | null {
+  if (value === undefined || value === defaultValue) return null
+  if (typeof value === 'string') return `${name}="${value}"`
+  return `${name}={${String(value)}}`
+}
+
+export function jsxBind(name: string, expr: string): string {
+  return `${name}={${expr}}`
+}
+
+export function buildReactCode(options: {
+  component: string
+  setup: string[]
+  jsx: string[]
+  extraImports?: string[]
+}): string {
+  const lines = [
+    "import { useState } from 'react'",
+    `import { ${options.component} } from 'pickology/react'`,
+    "import 'pickology/style.css'",
+    ...(options.extraImports ?? []),
+    '',
+    'export default function Demo() {',
+    ...options.setup.map((line) => (line ? `  ${line}` : '')),
+    '',
+    '  return (',
+    ...options.jsx.map((line) => (line ? `    ${line}` : '')),
+    '  )',
+    '}',
+    '',
+  ]
+  return lines.join('\n')
+}
+
 /** 把 JSON 文本格式化成可直接放进 script 的字面量 */
 export function jsonLiteral(value: unknown, indent = 0): string {
   const pad = ' '.repeat(indent)

@@ -1,13 +1,13 @@
 # pickology 组件策划文档
 
-> v1 · 2026-12-19 · 第 4 版 · 状态：已实现（`pnpm dev` 可预览，84 项单测通过）
+> v1 · 2026-12-20 · 第 5 版 · 状态：已实现，Vue 3 + React 18+ 双框架（`pnpm dev` 可预览，116 项单测通过）
 
 ## 1. 项目概述
 
 `pickology` 是一个模拟 iOS Wheel 体验的选择器组件库。
 
-- **核心层（无框架）**：`Scroller` 基础滚动类 + `Wheel` 单列 + `Picker` 多列编排。纯 TS、零运行时依赖，可独立使用。
-- **Vue 层（v1 仅 Vue 3）**：`Picker`、`Datetime`、`Wheel` 组件，带弹窗外壳、`v-model`、item 插槽。
+- **核心层（无框架）**：`Scroller` 基础滚动类 + `ColumnsModel` 列数据与级联 + `WheelPainter` 每帧样式 + `Wheel` / `Picker` 的 DOM 实现。纯 TS、零运行时依赖，可独立使用。
+- **框架层**：Vue 3 与 React 18+ 各一套 `Picker`、`Datetime`、`Wheel`，复用同一份核心逻辑；item 由各自框架渲染以支持插槽 / `renderItem`。
 - **体验目标**：跟手、惯性自然；**松手瞬间算出落点**并立即触发下一级联动；动画只改 `transform` + rAF。
 - **主题目标**：默认样式自洽；在 Tailwind / shadcn-vue 项目中自动复用 `--color-*` 变量；支持 dark 模式。
 - **交付物**：npm 包 + 可交互 Example（配置 → 预览 → 复制代码）。
@@ -19,7 +19,8 @@
 | 单列 / 多列 / 多级联动 | 异步加载子级（`loadOptions`） |
 | 日期、时间、日期时间（公历 + 农历），历法切换 | 循环滚动（首尾相接） |
 | minDate / maxDate，精度到分或秒 | 超长列表虚拟化 |
-| dialog / popup / block 三种模式 | 其他框架（React 等） |
+| dialog / popup / block 三种模式 | 其他框架（Svelte / Solid 等） |
+| Vue 3 与 React 18+ 两套组件 | |
 | hint / foot 文案与插槽 | 多语言包（文案用 props 覆盖） |
 | `option.disabled` 禁用项（显示但不可选中） | |
 | 指针拖拽、鼠标滚轮、键盘操作 | |
@@ -35,22 +36,25 @@
   "type": "module",
   "exports": {
     ".":           { "types": "./dist/index.d.ts", "import": "./dist/index.js" },
-    "./vue":       { "types": "./dist/vue.d.ts",   "import": "./dist/vue.js" },
+    "./vue":       { "types": "./dist/vue/index.d.ts",   "import": "./dist/vue.js" },
+    "./react":     { "types": "./dist/react/index.d.ts", "import": "./dist/react.js" },
     "./style.css": "./dist/pickology.css"
   },
-  "files": ["dist"],
-  "peerDependencies": { "vue": "^3.3.0" },
+  "files": ["dist", "src"],
+  "peerDependencies": { "vue": "^3.3.0", "react": ">=18", "react-dom": ">=18" },
+  "peerDependenciesMeta": { "vue": { "optional": true }, "react": { "optional": true }, "react-dom": { "optional": true } },
   "sideEffects": ["*.css"]
 }
 ```
 
 ```ts
-import { Picker, Wheel, Scroller } from 'pickology'   // 核心层，无框架依赖
-import { Picker, Datetime, Wheel } from 'pickology/vue' // Vue 组件
-import 'pickology/style.css'                           // 样式（核心层样式也在此文件）
+import { Picker, Wheel, Scroller } from 'pickology'     // 核心层，无框架依赖
+import { Picker, Datetime, Wheel } from 'pickology/vue'   // Vue 组件
+import { Picker, Datetime, Wheel } from 'pickology/react' // React 组件
+import 'pickology/style.css'                             // 样式（三套共用同一份）
 ```
 
-> 发布前需确认 npm 上 `pickology` 名称可用；若被占用，改用作用域包 `@pickology/vue`。
+> npm 上 `pickology` 名称已确认可用。`files` 含 `src` 是为了让随包发布的 sourcemap 能解析到原始源码。
 
 ## 3. 目录结构
 
@@ -72,23 +76,34 @@ pickology/
 │  ├─ vue/
 │  │  ├─ index.ts               # 导出 Picker、Datetime、Wheel
 │  │  ├─ Picker.vue             # ColumnsModel + WheelColumn × N
-│  │  ├─ Datetime.vue           # 列生成 + ColumnsModel 之外的日期状态机
+│  │  ├─ Datetime.vue           # 日期状态机 + 列生成
 │  │  ├─ Wheel.vue              # 单列内联组件（v-model 标量）
 │  │  ├─ WheelColumn.vue        # 共用单列：Scroller + WheelPainter + Vue 渲染 item（支持插槽）
-│  │  ├─ datetime-columns.ts    # 公历/农历各列生成 + min/max 禁用标记（调用 nongli）
 │  │  ├─ PickerPanel.vue        # 工具栏 + hint + 列容器 + foot
-│  │  ├─ Popup.vue              # dialog/popup 外壳：遮罩、过渡、Teleport、anchor 定位
-│  │  └─ shared.ts              # 取值/归一化小工具
+│  │  └─ Popup.vue              # dialog/popup 外壳：遮罩、Transition、Teleport、anchor 定位
+│  ├─ react/
+│  │  ├─ index.ts               # 导出 Picker、Datetime、Wheel 及底层件
+│  │  ├─ Picker.tsx             # ColumnsModel + WheelColumn × N
+│  │  ├─ Datetime.tsx           # 日期状态机 + 列生成
+│  │  ├─ Wheel.tsx              # 单列内联组件（value 标量）
+│  │  ├─ WheelColumn.tsx        # 共用单列：Scroller + WheelPainter + React 渲染 item（renderItem）
+│  │  ├─ PickerPanel.tsx        # 工具栏 + hint + 列容器 + foot
+│  │  ├─ Popup.tsx              # dialog/popup 外壳：遮罩、Portal、anchor 定位
+│  │  └─ usePresence.ts         # 进出场存在性管理（React 无内置 Transition）
+│  ├─ datetime/columns.ts       # 公历/农历各列生成 + min/max 禁用标记（框架无关，两版共用）
+│  ├─ shared.ts                 # PopupMode 类型 + 取值/归一化小工具（框架无关）
 │  ├─ lib/nongli.ts             # 由 Nongli.js 转为 TS：公历农历互转、parseDate、formatDate
 │  └─ styles/
 │     ├─ index.css / variables.css / scroller.css / popup.css
 ├─ example/
 │  ├─ package.json / vite.config.ts / tsconfig.json / index.html
 │  └─ src/
-│     ├─ main.ts / App.vue / data.ts
-│     ├─ components/            # DemoShell（预览|配置|代码）/ CodeBlock / Field
-│     ├─ pages/                 # PickerDemo / DatetimeDemo / WheelDemo / CoreDemo / ThemeDemo
-│     ├─ composables/useCodeGen.ts   # 由当前配置生成可复制代码
+│     ├─ main.ts / App.vue / data.ts   # App 顶部可切换 Vue / React
+│     ├─ components/            # DemoShell / CodeBlock / Field / ReactHost（Vue 中挂载 React 根）
+│     ├─ pages/                 # Vue: PickerDemo / DatetimeDemo / WheelDemo
+│     │                         # React: PickerReactDemo / DatetimeReactDemo / WheelReactDemo
+│     │                         # 共用: CoreDemo / ThemeDemo
+│     ├─ composables/useCodeGen.ts   # 由当前配置生成 Vue SFC 或 React TSX 代码
 │     └─ styles/tailwind.css    # Tailwind v4 + shadcn 风格变量，用于验证兼容
 └─ tests/
    ├─ legacy/Nongli.js          # 原实现，作为对照基准保留
@@ -96,12 +111,13 @@ pickology/
    ├─ nongli.test.ts            # 全区间逐日对照、往返、春节锚点、parse/format 互逆
    ├─ scroller.test.ts          # 速度采样、落点预测、禁用跳过、边界回弹、滚轮/键盘
    ├─ wheel.test.ts             # 渲染、DOM 取值、点击、setOptions、销毁
-   ├─ picker.test.ts            # 单列/多列/级联、列数增减、columns 模式
+   ├─ picker.test.ts            # 单列/多列/级联、maxLevel 补空截断、columns 模式
    ├─ datetime-columns.test.ts  # 公历/农历列、闰月、min/max 禁用、状态归一化
-   └─ vue.test.ts               # 三个组件的 v-model、确定/取消、插槽、历法切换
+   ├─ vue.test.ts               # Vue 三组件的 v-model、确定/取消、插槽、历法切换、popup 定位
+   └─ react.test.tsx            # React 三组件的 value/open、确定/取消、renderItem、历法切换
 ```
 
-**为什么这样分层**：Vue 组件要用插槽渲染 item，所以 item 的 DOM 交给 Vue；而滚动手感（`Scroller`）、每帧样式（`WheelPainter`）、列数据与联动规则（`ColumnsModel`）都是无 DOM 依赖的纯逻辑，核心层与 Vue 层共用同一份实现，避免两套联动逻辑各自漂移。
+**为什么这样分层**：框架组件要用插槽 / `renderItem` 渲染 item，所以 item 的 DOM 交给各自框架；而滚动手感（`Scroller`）、每帧样式（`WheelPainter`）、列数据与联动规则（`ColumnsModel`）、日期列生成（`datetime/columns`）都是无 DOM、无框架依赖的纯逻辑，核心层与 Vue / React 三处共用同一份实现，避免联动逻辑各自漂移。构建时这些共用部分被提取为共享 chunk（`dist/shared-*.js`、`dist/nongli-*.js`）。
 
 ## 4. 核心层设计
 
@@ -486,6 +502,27 @@ const fruits = [
 底部弹出时面板带 `padding-bottom: max(12px, env(safe-area-inset-bottom))`，避开手机底部手势条；宿主页面未设 `viewport-fit=cover` 时 `env()` 为 0，仍有 12px 兜底。居中形态不需要该内边距。
 
 **block 模式**内联渲染，无遮罩、无确定/取消按钮；有 title 或历法切换时仍显示中间栏。
+
+### 6.6 React 层
+
+React 18+，与 Vue 版共用核心层、日期列生成与样式，数据结构、`maxLevel`、`mode`、`lineCount`、`itemHeight`、`rotate`、`minDate/maxDate`、`type/calendar/precision` 及输出字符串格式全部一致。差异只在框架惯例：
+
+| Vue | React |
+|---|---|
+| `v-model` | `value` + `onValueChange` |
+| `v-model:visible` | `open` + `onOpenChange` |
+| `v-model:calendar` | `calendar` + `onCalendarChange` |
+| `@change` / `@confirm` / `@cancel` | `onChange` / `onConfirm` / `onCancel` |
+| `#item` 插槽 | `renderItem(info)` |
+| `#title` / `#hint` / `#foot` / `#toolbar` 插槽 | 同名 prop 直接传 ReactNode |
+
+实现要点：
+
+- **item 由 React 渲染**，`WheelColumn.tsx` 只接管手势（`Scroller`）与每帧样式（`WheelPainter`），与 Vue 版同构。惯性保护约束同样适用：options 变化时索引未变就不重设位置。
+- **进出场**：React 无内置 `Transition`，用 `usePresence(open, duration)` 管理"先切 closed 播放过渡、结束后卸载"，配合 CSS 的 `.pk-popup[data-state='closed']` 规则。Vue 版不带 `data-state`，两套过渡互不干扰。
+- **防重渲染循环**：`sync()` 对 columns 做逐项引用比对、对 indexes 做逐项值比对，无变化时返回原 state。因此即使传入内联 `options` 字面量也不会陷入渲染循环（仍建议 `useMemo` 稳定引用以免每帧重算列数据）。
+- **回调用 ref 转发**：`onSettle` 等回调存入 ref，避免 `Scroller` 闭包捕获过期 props。
+- **SSR**：`open=false` 时 `Popup` 在 `createPortal` 之前返回 null，`mode="block"` 直接渲染子节点，因此 `renderToString` 可用（已验证）。
 
 ## 7. 样式与主题
 

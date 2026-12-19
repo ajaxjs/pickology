@@ -1,4 +1,4 @@
-import type { PickerOption, PickerValue } from '../core/types'
+import type { PickerOption, PickerValue } from './core/types'
 
 export type PopupMode = 'dialog' | 'popup' | 'block'
 

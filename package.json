@@ -1,7 +1,7 @@
 {
   "name": "pickology",
   "version": "1.0.0",
-  "description": "iOS-like wheel picker. Framework-agnostic core (Scroller / Wheel / Picker) plus Vue 3 components (Picker / Datetime / Wheel).",
+  "description": "iOS-like wheel picker. Framework-agnostic core (Scroller / Wheel / Picker) plus Vue 3 and React components (Picker / Datetime / Wheel).",
   "type": "module",
   "license": "MIT",
   "keywords": [
@@ -10,6 +10,7 @@
     "datetime",
     "datepicker",
     "vue",
+    "react",
     "ios",
     "lunar",
     "nongli"
@@ -41,6 +42,10 @@
       "types": "./dist/vue/index.d.ts",
       "import": "./dist/vue.js"
     },
+    "./react": {
+      "types": "./dist/react/index.d.ts",
+      "import": "./dist/react.js"
+    },
     "./style.css": "./dist/pickology.css",
     "./package.json": "./package.json"
   },
@@ -52,10 +57,18 @@
     "test:watch": "vitest"
   },
   "peerDependencies": {
+    "react": ">=18",
+    "react-dom": ">=18",
     "vue": "^3.3.0"
   },
   "peerDependenciesMeta": {
     "vue": {
+      "optional": true
+    },
+    "react": {
+      "optional": true
+    },
+    "react-dom": {
       "optional": true
     }
   },
@@ -64,9 +77,15 @@
   },
   "packageManager": "pnpm@10.28.0",
   "devDependencies": {
+    "@testing-library/react": "^16.3.3",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
     "@vitejs/plugin-vue": "^6.1.2",
     "@vue/test-utils": "^2.6.0",
     "happy-dom": "^21.0.4",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
     "typescript": "^5.9.3",
     "vite": "^8.4.4",
     "vite-plugin-dts": "^5.1.2",

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue'
 import type { PickerOption, PickerValue } from '../core/types'
-import { optionValue } from './shared'
+import { optionValue } from '../shared'
 import WheelColumn from './WheelColumn.vue'
 
 const props = withDefaults(

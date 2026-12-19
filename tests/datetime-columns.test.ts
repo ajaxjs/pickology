@@ -9,8 +9,8 @@ import {
   parseBound,
   stateFromParts,
   unitsOf,
-} from '../src/vue/datetime-columns'
-import type { DatetimeConfig, DatetimeState } from '../src/vue/datetime-columns'
+} from '../src/datetime/columns'
+import type { DatetimeConfig, DatetimeState } from '../src/datetime/columns'
 
 function cfg(overrides: Partial<DatetimeConfig> = {}): DatetimeConfig {
   return { type: 'datetime', precision: 'minute', min: null, max: null, ...overrides }

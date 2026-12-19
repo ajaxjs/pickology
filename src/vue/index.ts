@@ -28,5 +28,5 @@ export type {
   Precision,
   SolarToLunarResult,
 } from '../lib/nongli'
-export type { DateBound, DatetimeColumn, DatetimeConfig, DatetimeState, DatetimeUnit } from './datetime-columns'
-export type { PopupMode } from './shared'
+export type { DateBound, DatetimeColumn, DatetimeConfig, DatetimeState, DatetimeUnit } from '../datetime/columns'
+export type { PopupMode } from '../shared'

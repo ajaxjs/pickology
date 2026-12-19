@@ -189,3 +189,37 @@
   opacity: 0;
   transform: scale(0.96);
 }
+
+/* React 版没有内置 Transition，用 data-state 驱动进出场；Vue 版不带该属性，互不影响 */
+.pk-popup[data-state] .pk-popup__overlay {
+  transition: opacity 0.25s ease;
+}
+
+.pk-popup[data-state] .pk-popup__body {
+  transition:
+    transform 0.3s cubic-bezier(0.32, 0.72, 0, 1),
+    opacity 0.25s ease;
+}
+
+.pk-popup[data-state='closed'] {
+  pointer-events: none;
+}
+
+.pk-popup[data-state='closed'] .pk-popup__overlay {
+  opacity: 0;
+}
+
+.pk-popup[data-state='closed'] .pk-popup__body {
+  opacity: 0;
+  transform: translate3d(0, 100%, 0);
+}
+
+.pk-popup--popup[data-state='closed'] .pk-popup__body {
+  transform: scale(0.96);
+}
+
+@media (min-width: 640px) {
+  .pk-popup--dialog[data-state='closed'] .pk-popup__body {
+    transform: scale(0.96);
+  }
+}

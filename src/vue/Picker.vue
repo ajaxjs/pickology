@@ -4,8 +4,8 @@ import { ColumnsModel } from '../core/columns'
 import type { OptionsInput, PickerOption, PickerValue } from '../core/types'
 import PickerPanel from './PickerPanel.vue'
 import Popup from './Popup.vue'
-import { normalizeValues, optionValue, sameValues } from './shared'
-import type { PopupMode } from './shared'
+import { normalizeValues, optionValue, sameValues } from '../shared'
+import type { PopupMode } from '../shared'
 import WheelColumn from './WheelColumn.vue'
 
 const props = withDefaults(

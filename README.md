@@ -2,9 +2,9 @@
 
 [![Deploy demo to Pages](https://github.com/ajaxjs/pickology/actions/workflows/deploy-demo.yml/badge.svg)](https://github.com/ajaxjs/pickology/actions/workflows/deploy-demo.yml)
 
-模拟 iOS Wheel 体验的选择器。核心层零依赖、可脱离框架使用；Vue 3 组件提供 `Picker`、`Datetime`、`Wheel`。
+模拟 iOS Wheel 体验的选择器。核心层零依赖、可脱离框架使用；提供 **Vue 3** 与 **React 18+** 两套组件，均为 `Picker`、`Datetime`、`Wheel`。
 
-**在线演示**：<https://ajaxjs.github.io/pickology/> — 可实时改参数、预览效果、复制生成代码。
+**在线演示**：<https://ajaxjs.github.io/pickology/> — 可实时改参数、预览效果、复制生成代码，顶部可切换 Vue / React。
 
 - 跟手拖拽 + 惯性滑行，**松手瞬间**算出落点，多级联动在同一时刻更新，不等动画结束
 - 单列 / 多列 / 多级联动，日期 / 时间 / 日期时间，公历与农历（1900–2100）
@@ -17,7 +17,7 @@
 pnpm add pickology
 ```
 
-Vue 是可选 peer dependency，只用核心层时不需要安装。
+Vue 与 React 都是可选 peer dependency：只用核心层时都不需要安装，用哪套组件就装哪个框架。
 
 ## Vue 组件
 
@@ -156,6 +156,89 @@ const date = ref('公历 2024-02-10 10:30')
 ```vue
 <Wheel v-model="fruit" :options="fruits" :line-count="3" @change="(value, option) => {}" />
 ```
+
+## React 组件
+
+```tsx
+import { useState } from 'react'
+import { Picker, Datetime, Wheel } from 'pickology/react'
+import 'pickology/style.css'
+
+export default function Demo() {
+  const [open, setOpen] = useState(false)
+  const [city, setCity] = useState(['zj', 'hz', 'xh'])
+  const [dateOpen, setDateOpen] = useState(false)
+  const [date, setDate] = useState('公历 2024-02-10 10:30')
+
+  return (
+    <>
+      <button onClick={() => setOpen(true)}>选择地区</button>
+      <Picker
+        options={regions}
+        value={city}
+        onValueChange={setCity}
+        open={open}
+        onOpenChange={setOpen}
+        title="选择地区"
+        hint="请选择常驻地区"
+        maxLevel={3}
+        onChange={(value, selected) => console.log('实时', value, selected)}
+        onConfirm={(value, selected) => console.log('确定', value, selected)}
+      />
+
+      <button onClick={() => setDateOpen(true)}>{date}</button>
+      <Datetime
+        value={date}
+        onValueChange={setDate}
+        open={dateOpen}
+        onOpenChange={setDateOpen}
+        type="datetime"
+        minDate="2024-03-15 08:30"
+      />
+    </>
+  )
+}
+```
+
+`options` 数据结构、`maxLevel`、`mode`、`lineCount`、`itemHeight`、`rotate`、`minDate` / `maxDate`、`type` / `calendar` / `precision` 等与 Vue 版完全一致，输出字符串格式也相同。差异只在框架惯例：
+
+| Vue | React | 说明 |
+| --- | --- | --- |
+| `v-model` | `value` + `onValueChange` | 值提交：dialog/popup 点确定时触发，block 滚动即触发 |
+| `v-model:visible` | `open` + `onOpenChange` | 显隐 |
+| `v-model:calendar` | `calendar` + `onCalendarChange` | 历法 |
+| `@change` | `onChange` | 滚动落点变化即触发（实时） |
+| `@confirm` | `onConfirm` | 点确定 |
+| `@cancel` | `onCancel` | 取消 |
+| `#item` 插槽 | `renderItem(info)` | `info` 含 `option / index / columnIndex / selected / disabled`，Datetime 另有 `unit` |
+| `#title` `#hint` `#foot` 插槽 | `title` / `hint` / `foot` 传 ReactNode | 直接传节点即可，无需区分 prop 与插槽 |
+| `#toolbar` 插槽 | `toolbar` 传 ReactNode | 整条工具栏自定义 |
+
+```tsx
+<Datetime
+  value={date}
+  onValueChange={setDate}
+  open={open}
+  onOpenChange={setOpen}
+  type="date"
+  renderItem={({ option, unit, selected }) => (
+    <span className={selected ? 'font-semibold' : ''}>
+      {option.label}
+      {unit === 'day' && option.lunarText ? (
+        <small className="ml-1 text-xs opacity-60">{option.lunarText}</small>
+      ) : null}
+    </span>
+  )}
+/>
+```
+
+`Wheel` 同样只接收一维数组，滚动即提交标量：
+
+```tsx
+<Wheel options={fruits} value={fruit} onValueChange={setFruit} lineCount={3} />
+```
+
+> `options` 建议用 `useMemo` 或模块级常量保持稳定引用。传入内联字面量也能正常工作（内部做了引用与索引比对，不会引起重渲染循环），但每次渲染都会重算一遍列数据。
 
 ## 核心层（无框架）
 
